@@ -6,7 +6,7 @@ import type {
   NutritionAnalysisResult,
 } from '../shared/nutrition.js';
 
-export const DEFAULT_GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+export const DEFAULT_GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 
 const DEFAULT_DISCLAIMER =
   'AI visual estimate only — not 100% accurate and not medical or dietary advice. Actual nutrition depends on exact portion weight, preparation method, and hidden ingredients.';

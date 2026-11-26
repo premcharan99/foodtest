@@ -5,7 +5,7 @@ import type { AnalyzeApiResponse } from '../shared/nutrition';
 
 const MOCK_RESPONSE: AnalyzeApiResponse = {
   analyzedAt: '2026-11-26T00:00:00.000Z',
-  model: 'gemini-2.5-flash',
+  model: 'gemini-3.8-flash',
   ephemeralNotice: 'Processed in volatile memory only.',
   analysis: {
     isFoodDetected: true,

@@ -218,7 +218,7 @@ describe('NutriScan Live API (Zero-Storage)', () => {
         capturedBufferRef = buffer;
         expect(mimeType).toBe('image/jpeg');
         expect(buffer.length).toBeGreaterThan(0);
-        return { analysis: SAMPLE_ANALYSIS, model: 'gemini-2.5-flash' };
+        return { analysis: SAMPLE_ANALYSIS, model: 'gemini-3.8-flash' };
       }),
     };
 
