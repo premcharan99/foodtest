@@ -110,6 +110,7 @@ export function createApp(options: CreateAppOptions = {}) {
       console.error('[analyze] Analysis error:', safeMessage);
       res.status(502).json({
         error: 'Real-time Gemini analysis could not be completed. Please try capturing again.',
+        detail: safeMessage,
       });
     } finally {
       // Wipe in-memory image buffer immediately after processing

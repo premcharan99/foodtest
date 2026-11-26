@@ -71,8 +71,14 @@ export function App() {
       });
 
       if (!response.ok) {
-        const payload = (await response.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(payload?.error || `Analysis failed with status ${response.status}`);
+        const payload = (await response.json().catch(() => null)) as {
+          error?: string;
+          detail?: string;
+        } | null;
+        const message = payload?.detail
+          ? `${payload.error ?? 'Analysis failed'} (${payload.detail})`
+          : payload?.error || `Analysis failed with status ${response.status}`;
+        throw new Error(message);
       }
 
       const data = (await response.json()) as AnalyzeApiResponse;

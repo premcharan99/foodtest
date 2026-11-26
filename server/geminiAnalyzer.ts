@@ -352,36 +352,64 @@ export class GeminiFoodAnalyzer implements ImageAnalyzer {
     buffer: Buffer,
     mimeType: string
   ): Promise<{ analysis: NutritionAnalysisResult; model: string }> {
+    const normalizedMimeType = mimeType.toLowerCase() === 'image/jpg' ? 'image/jpeg' : mimeType;
     let base64Data: string | null = buffer.toString('base64');
 
     try {
-      const response = await this.ai.models.generateContent({
-        model: this.model,
-        contents: [
-          {
-            inlineData: {
-              mimeType,
-              data: base64Data,
-            },
+      const contents = [
+        {
+          inlineData: {
+            mimeType: normalizedMimeType,
+            data: base64Data,
           },
-          {
-            text: 'Identify the food in this photo, estimate the portion size first, and return structured estimated nutrition and glycemic information.',
-          },
-        ],
-        config: {
-          systemInstruction: SYSTEM_INSTRUCTION,
-          temperature: 0.2,
-          responseMimeType: 'application/json',
-          responseSchema: NUTRITION_RESPONSE_SCHEMA,
         },
-      });
+        {
+          text: 'Identify the food in this photo, estimate the portion size first, and return structured estimated nutrition and glycemic information.',
+        },
+      ];
 
-      const responseText = response.text;
-      if (!responseText) {
+      const baseConfig = {
+        systemInstruction: SYSTEM_INSTRUCTION,
+        temperature: 0.2,
+        responseMimeType: 'application/json',
+        responseSchema: NUTRITION_RESPONSE_SCHEMA,
+      };
+
+      let response;
+      try {
+        response = await this.ai.models.generateContent({
+          model: this.model,
+          contents,
+          config: {
+            ...baseConfig,
+            // Minimize thinking latency so serverless requests complete well under timeout limits
+            thinkingConfig: { thinkingBudget: 0 },
+          },
+        });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : '';
+        if (/thinking/i.test(msg)) {
+          response = await this.ai.models.generateContent({
+            model: this.model,
+            contents,
+            config: baseConfig,
+          });
+        } else {
+          throw err;
+        }
+      }
+
+      const rawText = response.text?.trim();
+      if (!rawText) {
         throw new Error('Gemini returned an empty response.');
       }
 
-      const parsed: unknown = JSON.parse(responseText);
+      const cleanedJson = rawText
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+
+      const parsed: unknown = JSON.parse(cleanedJson);
       return {
         analysis: normalizeNutritionResult(parsed),
         model: this.model,
